@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="qf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10a1cb" />
+      <stop offset="100%" stop-color="#0b7fa3" />
+    </linearGradient>
+    <filter id="qf-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#14314b" flood-opacity="0.40" />
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#qf-grad)" />
+  <circle cx="256" cy="256" r="196" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="10" />
+  <path
+    d="M286 88L142 280h102l-22 144 148-200H268l18-136z"
+    fill="#FFFFFF"
+    filter="url(#qf-shadow)"
+    stroke-linejoin="round"
+  />
+</svg>

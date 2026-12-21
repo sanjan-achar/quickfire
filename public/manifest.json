@@ -1,0 +1,26 @@
+{
+  "name": "Quickfire — 15-Minute Personal Trainer",
+  "short_name": "Quickfire",
+  "description": "A 15-minute daily bodyweight personal trainer PWA inspired by the DAREBEE Quickfire split.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0e2336",
+  "theme_color": "#0e2336",
+  "categories": ["health", "fitness", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
