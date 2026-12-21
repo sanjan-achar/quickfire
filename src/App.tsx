@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { AuthModal } from './components/AuthModal';
 import { BottomNav } from './components/BottomNav';
 import { CheckInModal } from './components/CheckInModal';
 import { ConfirmModal } from './components/ConfirmModal';
@@ -12,6 +13,7 @@ import { WeekTab } from './components/tabs/WeekTab';
 import { ToastStack } from './components/Toast';
 import { WarmupModal } from './components/WarmupModal';
 import { resolveExercise, WORKOUTS } from './data/workouts';
+import { useCloudAuth } from './hooks/useCloudAuth';
 import { useQuickfireStore } from './hooks/useQuickfireStore';
 import { useTimer } from './hooks/useTimer';
 import { useWakeLock } from './hooks/useWakeLock';
@@ -35,6 +37,7 @@ export function App() {
   const [levelTestOpen, setLevelTestOpen] = useState(false);
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const [pendingCheckInStats, setPendingCheckInStats] = useState<{
     elapsedSecs: number;
     setsCompleted: number;
@@ -49,6 +52,12 @@ export function App() {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 2600);
   }, []);
+
+  const cloudAuth = useCloudAuth({
+    state,
+    onApplyCloudState: store.importStatePatch,
+    onNotify: pushToast,
+  });
 
   const currentWorkout = WORKOUTS[state.selectedDayIndex] ?? WORKOUTS[0];
   const activeDateISO = toDateISO(getDateForDayIndex(state.startDay, state.selectedDayIndex));
@@ -170,6 +179,9 @@ export function App() {
           pushToast(state.soundEnabled ? 'Chimes muted' : 'Chimes enabled');
         }}
         streak={streaks.current}
+        syncStatus={cloudAuth.syncStatus}
+        user={cloudAuth.user}
+        onOpenAuth={() => setAuthOpen(true)}
       />
 
       <main className="safe-pb-nav mx-auto w-full max-w-6xl flex-1 px-4 pt-4 md:px-6 md:pt-6">
@@ -271,7 +283,10 @@ export function App() {
               pushToast('Exported JSON backup');
             }}
             onImportJSON={handleImportFile}
-            syncConnected={store.syncConnected}
+            user={cloudAuth.user}
+            syncStatus={cloudAuth.syncStatus}
+            lastSyncedAt={cloudAuth.lastSyncedAt}
+            onOpenAuth={() => setAuthOpen(true)}
           />
         )}
 
@@ -331,6 +346,18 @@ export function App() {
         elapsedSecs={pendingCheckInStats.elapsedSecs}
         initialSets={pendingCheckInStats.setsCompleted}
         onSave={handleSaveCheckIn}
+      />
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        user={cloudAuth.user}
+        syncStatus={cloudAuth.syncStatus}
+        lastSyncedAt={cloudAuth.lastSyncedAt}
+        onSignIn={cloudAuth.signIn}
+        onRegister={cloudAuth.register}
+        onSignOut={cloudAuth.signOut}
+        onManualSync={cloudAuth.manualSync}
       />
 
       <ConfirmModal

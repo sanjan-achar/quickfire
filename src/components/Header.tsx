@@ -1,5 +1,19 @@
-import { CalendarDays, Compass, History, Moon, Sun, Volume2, VolumeX, Zap } from 'lucide-react';
-import type { TabId, ThemeMode } from '../types';
+import {
+  CalendarDays,
+  Cloud,
+  CloudOff,
+  Compass,
+  HardDrive,
+  History,
+  Moon,
+  RefreshCw,
+  Sun,
+  UserRound,
+  Volume2,
+  VolumeX,
+  Zap,
+} from 'lucide-react';
+import type { AuthUser, SyncStatus, TabId, ThemeMode } from '../types';
 
 interface HeaderProps {
   activeTab: TabId;
@@ -9,6 +23,9 @@ interface HeaderProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   streak: number;
+  syncStatus: SyncStatus;
+  user: AuthUser | null;
+  onOpenAuth: () => void;
 }
 
 const NAV_ITEMS: { id: TabId; label: string; icon: typeof Zap }[] = [
@@ -26,18 +43,32 @@ export function Header({
   soundEnabled,
   onToggleSound,
   streak,
+  syncStatus,
+  user,
+  onOpenAuth,
 }: HeaderProps) {
+  const statusMeta =
+    syncStatus === 'synced'
+      ? { label: 'Synced', color: 'var(--emerald)', bg: 'var(--emerald-soft)', Icon: Cloud }
+      : syncStatus === 'syncing'
+      ? { label: 'Syncing', color: 'var(--accent-light)', bg: 'var(--accent-glow)', Icon: RefreshCw }
+      : syncStatus === 'offline'
+      ? { label: 'Offline', color: 'var(--amber)', bg: 'var(--amber-soft)', Icon: CloudOff }
+      : { label: 'Local', color: 'var(--muted)', bg: 'var(--elevated)', Icon: HardDrive };
+
+  const StatusIcon = statusMeta.Icon;
+
   return (
     <header
       className="qf-glass safe-pt sticky top-0 z-40 border-b"
       style={{ borderColor: 'var(--border)' }}
     >
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:h-16 md:px-6">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 md:h-16 md:px-6">
         {/* Brand */}
         <button
           type="button"
           onClick={() => onSelectTab('today')}
-          className="flex min-h-[44px] items-center gap-2.5 text-left focus:outline-none"
+          className="flex min-h-[44px] shrink-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
           aria-label="Quickfire Home"
         >
           <span
@@ -89,12 +120,30 @@ export function Header({
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Compact Sync Status Pill / Account Trigger */}
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-bold transition hover:opacity-90"
+            style={{
+              backgroundColor: statusMeta.bg,
+              borderColor: 'var(--border)',
+              color: statusMeta.color,
+            }}
+            aria-label={user ? `Account (${statusMeta.label})` : 'Sign in for cloud sync'}
+            title={user ? `${user.email} · ${statusMeta.label}` : 'Sign in or create account'}
+          >
+            <StatusIcon className={`h-3.5 w-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+            <span>{statusMeta.label}</span>
+            {user && <UserRound className="hidden h-3 w-3 opacity-80 sm:inline" />}
+          </button>
+
           {streak > 0 && (
             <button
               type="button"
               onClick={() => onSelectTab('log')}
-              className="tabular-nums flex min-h-[36px] items-center gap-1 rounded-full px-2.5 text-xs font-bold transition hover:opacity-90"
+              className="tabular-nums hidden min-h-[36px] items-center gap-1 rounded-full px-2.5 text-xs font-bold transition hover:opacity-90 sm:inline-flex"
               style={{
                 backgroundColor: 'var(--emerald-soft)',
                 color: 'var(--emerald)',
@@ -109,7 +158,7 @@ export function Header({
           <button
             type="button"
             onClick={onToggleSound}
-            className="flex h-10 w-10 items-center justify-center rounded-xl transition hover:opacity-90 md:h-10 md:w-10"
+            className="flex h-10 w-10 items-center justify-center rounded-xl transition hover:opacity-90"
             style={{
               backgroundColor: 'var(--elevated)',
               border: '1px solid var(--border)',

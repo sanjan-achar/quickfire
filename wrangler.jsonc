@@ -1,12 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "quickfire",
-  "compatibility_date": "2026-12-16",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-01-01",
   "observability": {
     "enabled": true
   },
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "quickfire-db",
+      "database_id": "f8c92fa2-dac6-40fc-8197-15c7db9a8e06"
+    }
+  ]
 }

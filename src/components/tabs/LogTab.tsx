@@ -1,16 +1,21 @@
 import {
   Activity,
+  Cloud,
+  CloudOff,
   Download,
   Flame,
   Footprints,
+  HardDrive,
+  RefreshCw,
   Scale,
   Trash2,
   Trophy,
   Upload,
+  UserRound,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LEVELS } from '../../data/workouts';
-import type { DailyMetricEntry, RpeRating, WorkoutLogEntry } from '../../types';
+import type { AuthUser, DailyMetricEntry, RpeRating, SyncStatus, WorkoutLogEntry } from '../../types';
 import { build28DayHeatmap, calculateStreaks, formatShortDate, formatTimerMMSS, toDateISO } from '../../utils/date';
 import { Sparkline } from '../Sparkline';
 
@@ -23,7 +28,10 @@ interface LogTabProps {
   onRequestClearAll: () => void;
   onExportJSON: () => void;
   onImportJSON: (file: File) => void;
-  syncConnected: boolean;
+  user: AuthUser | null;
+  syncStatus: SyncStatus;
+  lastSyncedAt: string | null;
+  onOpenAuth: () => void;
 }
 
 const STEP_GOAL = 10000;
@@ -37,7 +45,10 @@ export function LogTab({
   onRequestClearAll,
   onExportJSON,
   onImportJSON,
-  syncConnected,
+  user,
+  syncStatus,
+  lastSyncedAt,
+  onOpenAuth,
 }: LogTabProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const todayISO = toDateISO();
@@ -99,17 +110,82 @@ export function LogTab({
           </p>
         </div>
 
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold"
-          style={{ backgroundColor: 'var(--elevated)', color: 'var(--muted)', border: '1px solid var(--border)' }}
+        <button
+          type="button"
+          onClick={onOpenAuth}
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition hover:opacity-90"
+          style={{
+            backgroundColor:
+              syncStatus === 'synced'
+                ? 'var(--emerald-soft)'
+                : syncStatus === 'syncing'
+                ? 'var(--accent-glow)'
+                : syncStatus === 'offline'
+                ? 'var(--amber-soft)'
+                : 'var(--elevated)',
+            borderColor: 'var(--border)',
+            color:
+              syncStatus === 'synced'
+                ? 'var(--emerald)'
+                : syncStatus === 'syncing'
+                ? 'var(--accent-light)'
+                : syncStatus === 'offline'
+                ? 'var(--amber)'
+                : 'var(--text-secondary)',
+          }}
         >
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: syncConnected ? 'var(--emerald)' : 'var(--accent)' }}
-          />
-          {syncConnected ? 'Garmin Sync Connected' : 'Local Storage · Sync-ready'}
-        </span>
+          {syncStatus === 'synced' ? (
+            <Cloud className="h-3.5 w-3.5" />
+          ) : syncStatus === 'syncing' ? (
+            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+          ) : syncStatus === 'offline' ? (
+            <CloudOff className="h-3.5 w-3.5" />
+          ) : (
+            <HardDrive className="h-3.5 w-3.5" />
+          )}
+          <span className="max-w-[200px] truncate">
+            {user
+              ? `${user.name || user.email} · ${syncStatus === 'synced' ? 'Synced' : syncStatus === 'syncing' ? 'Syncing' : 'Offline'}`
+              : 'Local Only · Sign In to Sync'}
+          </span>
+          <UserRound className="h-3.5 w-3.5 opacity-80" />
+        </button>
       </div>
+
+      {/* Cloud Account Card (quick access inside Log tab) */}
+      {!user ? (
+        <section
+          className="qf-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+          style={{ borderColor: 'rgba(16, 161, 203, 0.30)' }}
+        >
+          <div>
+            <h2 className="text-sm font-bold">Cloud Sync with Cloudflare D1</h2>
+            <p className="text-xs" style={{ color: 'var(--muted)' }}>
+              Sign in or create an account to back up your streaks, workouts, and metrics across devices. Your existing local logs migrate automatically.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="qf-btn-primary inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold"
+          >
+            <Cloud className="h-4 w-4" />
+            <span>Sign In / Create Account</span>
+          </button>
+        </section>
+      ) : lastSyncedAt ? (
+        <div className="px-0.5 text-[11px]" style={{ color: 'var(--muted)' }}>
+          Last cloud backup:{' '}
+          <span className="tabular-nums font-medium">
+            {new Date(lastSyncedAt).toLocaleString(undefined, {
+              month: 'short',
+              day: 'numeric',
+              hour: 'numeric',
+              minute: '2-digit',
+            })}
+          </span>
+        </div>
+      ) : null}
 
       {/* Stat counters row */}
       <div className="grid grid-cols-3 gap-2.5 sm:gap-3">

@@ -159,3 +159,12 @@ export interface FitnessSyncAdapter {
   pushWorkout: (entry: WorkoutLogEntry) => Promise<{ externalId: string } | null>;
   pullDailyMetrics: (dateISO: string) => Promise<Partial<DailyMetricEntry> | null>;
 }
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string | null;
+  createdAt: string;
+}
+
+export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline';
